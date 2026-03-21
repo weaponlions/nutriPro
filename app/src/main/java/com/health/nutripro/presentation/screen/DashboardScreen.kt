@@ -2,7 +2,6 @@ package com.health.nutripro.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -12,15 +11,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.health.nutripro.domain.model.Nutrition
+import com.health.nutripro.presentation.components.CircularMacroProgress
+import com.health.nutripro.presentation.components.MacroProgressBar
+import com.health.nutripro.presentation.components.NavCard
 import com.health.nutripro.presentation.viewmodel.DashboardViewModel
 import com.health.nutripro.ui.theme.*
 
 @Composable
 fun DashboardScreen(
-    viewModel  : DashboardViewModel,
-    onFoodDb   : () -> Unit,
-    onMealPlan : () -> Unit,
-    onOptimize : () -> Unit
+    viewModel      : DashboardViewModel,
+    onFoodDb       : () -> Unit,
+    onMealPlan     : () -> Unit,
+    onOptimize     : () -> Unit,
+    onGoalSettings : () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -28,77 +31,87 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundDark)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Header
-        Text("NutriPro", style = MaterialTheme.typography.headlineMedium, color = Primary)
-        Text("Today's Overview", style = MaterialTheme.typography.bodyMedium)
-
-        // Macro card
-        MacroCard(totals = state.todayTotals)
-
-        Spacer(Modifier.weight(1f))
-
-        // Navigation buttons
-        NutriButton(label = "🥦 Food Database", onClick = onFoodDb)
-        NutriButton(label = "🍽️ Meal Planner",  onClick = onMealPlan)
-        NutriButton(label = "💸 Optimization",  onClick = onOptimize)
-
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun MacroCard(totals: Nutrition) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape    = RoundedCornerShape(16.dp),
-        colors   = CardDefaults.cardColors(containerColor = SurfaceDark)
-    ) {
-        Column(
-            modifier            = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        // --- Header Section ---
+        Column {
             Text(
-                text       = "${totals.calories.toInt()} kcal",
-                fontSize   = 40.sp,
-                fontWeight = FontWeight.Bold,
-                color      = Primary
+                "NutriPro",
+                style = MaterialTheme.typography.displaySmall,
+                color = Primary,
+                fontWeight = FontWeight.Black
             )
-            MacroRow(label = "Protein", value = totals.protein, unit = "g", color = Color(0xFF38BDF8))
-            MacroRow(label = "Fat",     value = totals.fat,     unit = "g", color = Gold)
-            MacroRow(label = "Fibre",   value = totals.fibre,   unit = "g", color = Color(0xFF4ADE80))
+            Text(
+                "Welcome back, track your health today",
+                style = MaterialTheme.typography.bodySmall,
+                color = OnSurface.copy(alpha = 0.6f)
+            )
         }
-    }
-}
 
-@Composable
-private fun MacroRow(label: String, value: Double, unit: String, color: Color) {
-    Row(
-        modifier          = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            text       = "%.1f $unit".format(value),
-            fontWeight = FontWeight.SemiBold,
-            color      = color
+        // --- Main Calorie Tracker ---
+        CircularMacroProgress(
+            current = state.todayTotals.calories,
+            target  = state.goal.calorie,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-    }
-}
 
-@Composable
-fun NutriButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick  = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(54.dp),
-        shape  = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = SurfaceVariant)
-    ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = OnBackground)
+        // --- Macro Breakdown Card ---
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape    = MaterialTheme.shapes.extraLarge,
+            colors   = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.5f))
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text("Daily Progress", style = MaterialTheme.typography.titleMedium, color = OnBackground)
+                MacroProgressBar(label = "Protein", current = state.todayTotals.protein, target = state.goal.protein, color = Color(0xFF38BDF8))
+                MacroProgressBar(label = "Fat",     current = state.todayTotals.fat,     target = state.goal.fat,     color = Gold)
+                MacroProgressBar(label = "Fibre",   current = state.todayTotals.fibre,   target = state.goal.fiber,   color = Color(0xFF4ADE80))
+            }
+        }
+
+        // --- Feature Navigation Grid ---
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Discover Features", style = MaterialTheme.typography.titleSmall, color = OnSurface)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NavCard(
+                    title = "Database",
+                    description = "Manage food",
+                    icon = "🥦",
+                    color = Primary,
+                    onClick = onFoodDb,
+                    modifier = Modifier.weight(1f)
+                )
+                NavCard(
+                    title = "Planner",
+                    description = "Track meals",
+                    icon = "🍽️",
+                    color = Gold,
+                    onClick = onMealPlan,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NavCard(
+                    title = "Optimize",
+                    description = "Find best value",
+                    icon = "💸",
+                    color = Color(0xFF38BDF8),
+                    onClick = onOptimize,
+                    modifier = Modifier.weight(1f)
+                )
+                NavCard(
+                    title = "Goals",
+                    description = "Set targets",
+                    icon = "🎯",
+                    color = Color(0xFFA855F7), // Purple
+                    onClick = onGoalSettings,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
     }
 }

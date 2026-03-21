@@ -6,4 +6,5 @@ object Routes {
     const val FOOD_DATABASE = "food_database"
     const val MEAL_PLANNER  = "meal_planner"
     const val OPTIMIZATION  = "optimization"
+    const val GOAL_SETTINGS = "goal_settings"
 }

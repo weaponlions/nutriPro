@@ -10,6 +10,9 @@ interface MealDao {
     @Query("SELECT * FROM meal_items WHERE date = :date")
     fun getMealItemsByDate(date: String): Flow<List<MealItemEntity>>
 
+    @Query("SELECT * FROM meal_items WHERE date BETWEEN :startDate AND :endDate")
+    fun getMealItemsBetweenDates(startDate: String, endDate: String): Flow<List<MealItemEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMealItem(mealItem: MealItemEntity): Long
 
