@@ -74,6 +74,9 @@ class MealViewModel(application: Application) : AndroidViewModel(application) {
     fun onQuantityChange(value: String) {
         val qty = value.toDoubleOrNull() ?: 0.0
         val food = _uiState.value.selectedFood
+        // Math: (nutrient / food.base_quantity) * consumed_quantity
+        // But in our model, consumed_quantity is a multiplier of food.base_quantity.
+        // Rule: if unit is piece, qty must be integer.
         val live = if (food != null && qty > 0) calculateNutrition(food, qty) else Nutrition.ZERO
         _uiState.update { it.copy(quantityInput = value, liveNutrition = live, error = null) }
     }

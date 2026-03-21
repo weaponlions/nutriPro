@@ -10,6 +10,7 @@ data class FoodEntity(
     val name: String,
     val unit: String,
     val calories: Double,
+    val quantity: Double,
     val protein: Double,
     val fat: Double,
     val fibre: Double,

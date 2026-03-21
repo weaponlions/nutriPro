@@ -11,7 +11,7 @@ import com.health.nutripro.data.local.entity.MealItemEntity
 
 @Database(
     entities  = [FoodEntity::class, MealItemEntity::class],
-    version   = 1,
+    version   = 2,
     exportSchema = false
 )
 abstract class NutriProDatabase : RoomDatabase() {

@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 data class FoodFormState(
     val id: Int         = 0,
     val name: String    = "",
-    val unit: String    = "100g",
+    val unit: String    = "g",
+    val quantity: String = "0",
     val calories: String = "",
     val protein: String  = "",
     val fat: String      = "",
@@ -49,6 +50,7 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
     // ── Form field updates ────────────────────────────────────────────────────
     fun onNameChange(v: String)     = _form.update { it.copy(name = v, error = null) }
     fun onUnitChange(v: String)     = _form.update { it.copy(unit = v, error = null) }
+    fun onQuantityChange(v: String) = _form.update { it.copy(quantity = v, error = null) }
     fun onCaloriesChange(v: String) = _form.update { it.copy(calories = v, error = null) }
     fun onProteinChange(v: String)  = _form.update { it.copy(protein  = v, error = null) }
     fun onFatChange(v: String)      = _form.update { it.copy(fat      = v, error = null) }
@@ -60,6 +62,7 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
             id        = food.id,
             name      = food.name,
             unit      = food.unit,
+            quantity  = food.quantity.toString(),
             calories  = food.calories.toString(),
             protein   = food.protein.toString(),
             fat       = food.fat.toString(),
@@ -79,6 +82,7 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
             id       = s.id,
             name     = s.name.trim(),
             unit     = s.unit.trim(),
+            quantity = s.quantity.toDoubleOrNull() ?: -1.0,
             calories = s.calories.toDoubleOrNull() ?: -1.0,
             protein  = s.protein.toDoubleOrNull()  ?: -1.0,
             fat      = s.fat.toDoubleOrNull()      ?: -1.0,

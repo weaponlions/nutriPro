@@ -34,7 +34,7 @@ fun FoodDatabaseScreen(
     val form  by viewModel.form.collectAsState()
     var showForm by remember { mutableStateOf(false) }
 
-    val units = listOf("100g", "ml", "piece")
+    val units = listOf("g", "ml", "piece")
 
     Scaffold(
         topBar = {
@@ -123,6 +123,7 @@ fun FoodDatabaseScreen(
                             }
                         }
                     }
+                    NutriTextField(value = form.quantity, label = "Base Quantity",   onValueChange = viewModel::onQuantityChange, isNumeric = true)
                     NutriTextField(value = form.calories, label = "Calories (kcal)", onValueChange = viewModel::onCaloriesChange, isNumeric = true)
                     NutriTextField(value = form.protein,  label = "Protein (g)",     onValueChange = viewModel::onProteinChange,  isNumeric = true)
                     NutriTextField(value = form.fat,      label = "Fat (g)",         onValueChange = viewModel::onFatChange,      isNumeric = true)
@@ -163,7 +164,7 @@ private fun FoodCard(food: Food, onEdit: () -> Unit, onDelete: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(food.name,   style = MaterialTheme.typography.titleMedium, color = OnBackground)
-                Text("${food.unit} | ${food.calories.toInt()} kcal | P:${food.protein}g | ₹${food.price}", style = MaterialTheme.typography.labelMedium)
+                Text("${food.quantity}${food.unit} | ${food.calories.toInt()} kcal | P:${food.protein}g | ₹${food.price}", style = MaterialTheme.typography.labelMedium)
             }
             IconButton(onClick = onEdit) {
                 Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Primary)
