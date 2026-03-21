@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface MealRepository {
     fun getMealItemsByDate(date: String): Flow<List<MealItem>>
+    fun getMealItemsBetweenDates(startDate: String, endDate: String): Flow<List<MealItem>>
     suspend fun addMealItem(mealItem: MealItem)
     suspend fun deleteMealItem(mealItem: MealItem)
 }

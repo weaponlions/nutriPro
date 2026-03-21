@@ -11,10 +11,12 @@ import com.health.nutripro.presentation.screen.MealPlannerScreen
 import com.health.nutripro.presentation.screen.OptimizationScreen
 import com.health.nutripro.presentation.screen.SplashScreen
 import com.health.nutripro.presentation.screen.GoalSettingsScreen
+import com.health.nutripro.presentation.screen.HistoryScreen
 import com.health.nutripro.presentation.viewmodel.DashboardViewModel
 import com.health.nutripro.presentation.viewmodel.FoodViewModel
 import com.health.nutripro.presentation.viewmodel.MealViewModel
 import com.health.nutripro.presentation.viewmodel.GoalViewModel
+import com.health.nutripro.presentation.viewmodel.HistoryViewModel
 
 @Composable
 fun AppNavigation(navController: NavHostController) {
@@ -37,7 +39,8 @@ fun AppNavigation(navController: NavHostController) {
                 onFoodDb       = { navController.navigate(Routes.FOOD_DATABASE) },
                 onMealPlan     = { navController.navigate(Routes.MEAL_PLANNER) },
                 onOptimize     = { navController.navigate(Routes.OPTIMIZATION) },
-                onGoalSettings = { navController.navigate(Routes.GOAL_SETTINGS) }
+                onGoalSettings = { navController.navigate(Routes.GOAL_SETTINGS) },
+                onHistory      = { navController.navigate(Routes.HISTORY) }
             )
         }
 
@@ -59,6 +62,11 @@ fun AppNavigation(navController: NavHostController) {
         composable(Routes.GOAL_SETTINGS) {
             val vm: GoalViewModel = viewModel()
             GoalSettingsScreen(viewModel = vm, onBack = { navController.popBackStack() })
+        }
+
+        composable(Routes.HISTORY) {
+            val vm: HistoryViewModel = viewModel()
+            HistoryScreen(viewModel = vm, onBack = { navController.popBackStack() })
         }
     }
 }

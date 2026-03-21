@@ -1,5 +1,6 @@
 package com.health.nutripro.presentation.components
 
+import com.health.nutripro.domain.model.DailyHistory
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -141,6 +142,67 @@ fun NavCard(
             Text(icon, fontSize = 24.sp)
             Text(title, style = MaterialTheme.typography.titleMedium, color = color, fontWeight = FontWeight.Bold)
             Text(description, style = MaterialTheme.typography.labelSmall, color = OnSurface, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+fun NutriBarChart(
+    history: List<DailyHistory>,
+    selectedDate: String,
+    onDateSelect: (DailyHistory) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val maxCalories = (history.maxOfOrNull { it.totals.calories } ?: 2500.0).coerceAtLeast(2500.0)
+    
+    Row(
+        modifier = modifier.fillMaxWidth().height(180.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        history.forEach { day ->
+            val isSelected = day.date == selectedDate
+            val barHeight by animateFloatAsState(
+                targetValue = (day.totals.calories / maxCalories).toFloat().coerceIn(0.01f, 1f),
+                animationSpec = tween(durationMillis = 1000)
+            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onDateSelect(day) }
+            ) {
+                Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
+                    // Goal Line Shadow (Vertical Guide)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .width(1.dp)
+                            .background(OnSurface.copy(alpha = 0.05f))
+                    )
+                    
+                    // The Bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight(barHeight)
+                            .width(16.dp)
+                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(
+                                brush = if (isSelected) 
+                                    Brush.verticalGradient(listOf(Primary, Color(0xFF4ADE80)))
+                                else 
+                                    Brush.verticalGradient(listOf(SurfaceVariant, SurfaceVariant.copy(alpha = 0.5f)))
+                            )
+                    )
+                }
+                Text(
+                    text = day.date.takeLast(2), // Just the day number
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isSelected) Primary else OnSurface.copy(alpha = 0.5f)
+                )
+            }
         }
     }
 }

@@ -2,6 +2,8 @@ package com.health.nutripro.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,14 +25,18 @@ fun DashboardScreen(
     onFoodDb       : () -> Unit,
     onMealPlan     : () -> Unit,
     onOptimize     : () -> Unit,
-    onGoalSettings : () -> Unit
+    onGoalSettings : () -> Unit,
+    onHistory      : () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+
+    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundDark)
+            .verticalScroll(scrollState)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
@@ -96,22 +102,29 @@ fun DashboardScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NavCard(
-                    title = "Optimize",
-                    description = "Find best value",
-                    icon = "💸",
+                    title = "Analytics",
+                    description = "View history",
+                    icon = "📈",
                     color = Color(0xFF38BDF8),
-                    onClick = onOptimize,
+                    onClick = onHistory,
                     modifier = Modifier.weight(1f)
                 )
                 NavCard(
-                    title = "Goals",
-                    description = "Set targets",
+                    title = "Settings",
+                    description = "Set goals",
                     icon = "🎯",
                     color = Color(0xFFA855F7), // Purple
                     onClick = onGoalSettings,
                     modifier = Modifier.weight(1f)
                 )
             }
+            NavCard(
+                title = "Optimize",
+                description = "Best value foods",
+                icon = "💸",
+                color = Color(0xFF4ADE80), // Green
+                onClick = onOptimize
+            )
         }
     }
 }

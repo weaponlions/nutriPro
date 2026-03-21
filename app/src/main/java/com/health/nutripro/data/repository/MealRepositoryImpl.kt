@@ -22,6 +22,14 @@ class MealRepositoryImpl(
             }
         }
 
+    override fun getMealItemsBetweenDates(startDate: String, endDate: String): Flow<List<MealItem>> =
+        mealDao.getMealItemsBetweenDates(startDate, endDate).map { entities ->
+            entities.mapNotNull { entity ->
+                val foodEntity = foodDao.getFoodById(entity.foodId) ?: return@mapNotNull null
+                entity.toDomain(foodEntity.toDomain())
+            }
+        }
+
     override suspend fun addMealItem(mealItem: MealItem) {
         mealDao.insertMealItem(mealItem.toEntity())
     }
