@@ -1,0 +1,9 @@
+package com.health.nutripro.presentation.navigation
+
+object Routes {
+    const val SPLASH       = "splash"
+    const val DASHBOARD    = "dashboard"
+    const val FOOD_DATABASE = "food_database"
+    const val MEAL_PLANNER  = "meal_planner"
+    const val OPTIMIZATION  = "optimization"
+}
