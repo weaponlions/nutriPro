@@ -13,6 +13,7 @@ import com.health.nutripro.domain.model.Food
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,11 +42,23 @@ class FoodViewModel(application: Application) : AndroidViewModel(application) {
     private val updateFood   = UpdateFoodUseCase(repo)
     private val deleteFood   = DeleteFoodUseCase(repo)
 
-    val foods: StateFlow<List<Food>> = getAllFoods()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery
+
+    val foods: StateFlow<List<Food>> = combine(
+        getAllFoods(),
+        _searchQuery
+    ) { allFoods, query ->
+        if (query.isBlank()) allFoods
+        else allFoods.filter { it.name.contains(query, ignoreCase = true) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _form = MutableStateFlow(FoodFormState())
     val form: StateFlow<FoodFormState> = _form
+
+    fun onSearchChange(query: String) {
+        _searchQuery.value = query
+    }
 
     // ── Form field updates ────────────────────────────────────────────────────
     fun onNameChange(v: String)     = _form.update { it.copy(name = v, error = null) }
