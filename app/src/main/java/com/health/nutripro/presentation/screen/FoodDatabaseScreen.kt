@@ -297,13 +297,5 @@ fun NutriTextField(
     )
 }
 
-@Composable
-fun nutriTextFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = SurfaceDark,
-    unfocusedContainerColor = SurfaceDark.copy(alpha = 0.5f),
-    focusedBorderColor     = Primary,
-    unfocusedBorderColor   = SurfaceVariant.copy(alpha = 0.2f),
-    focusedTextColor       = OnBackground,
-    unfocusedTextColor     = OnBackground,
-    cursorColor            = Primary
-)
+
+
