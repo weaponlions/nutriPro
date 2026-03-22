@@ -13,6 +13,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import com.health.nutripro.R
 import com.health.nutripro.domain.model.Nutrition
 import com.health.nutripro.presentation.components.CircularMacroProgress
 import com.health.nutripro.presentation.components.MacroProgressBar
@@ -38,15 +43,22 @@ fun DashboardScreen(
         topBar = {
             TopAppBar(
                 title = { 
-                    Text(
-                        "NutriPro", 
-                        color = MaterialTheme.colorScheme.primary, 
-                        fontWeight = FontWeight.Black,
-                        style = MaterialTheme.typography.headlineMedium
-                    ) 
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_nutripro_logo),
+                            contentDescription = "NutriPro Logo",
+                            modifier = Modifier.size(32.dp).clip(CircleShape)
+                        )
+                        Text(
+                            "NutriPro", 
+                            color = MaterialTheme.colorScheme.onBackground, 
+                            fontWeight = FontWeight.Black,
+                            style = MaterialTheme.typography.titleLarge
+                        ) 
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                windowInsets = TopAppBarDefaults.windowInsets // Handles status bar
+                windowInsets = TopAppBarDefaults.windowInsets
             )
         },
         containerColor = MaterialTheme.colorScheme.background
