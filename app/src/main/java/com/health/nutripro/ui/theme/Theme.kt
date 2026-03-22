@@ -58,6 +58,30 @@ fun NutriProTheme(
             surfaceVariant   = Color(0xFF222222),
             error            = Color(0xFFEF4444)
         )
+        ThemeMode.FOREST_WHISPER -> darkColorScheme(
+            primary          = Color(0xFF34D399), // Emerald 400
+            secondary        = Color(0xFFBEF264), // Lime 300
+            tertiary         = Color(0xFF6EE7B7), // Emerald 300
+            background       = Color(0xFF064E3B), // Emerald 900
+            surface          = Color(0xFF065F46), // Emerald 800
+            onPrimary        = Color.Black,
+            onBackground     = Color(0xFFECFDF5),
+            onSurface        = Color(0xFFD1FAE5),
+            surfaceVariant   = Color(0xFF134E4A),
+            error            = Color(0xFFFCA5A5)
+        )
+        ThemeMode.CYBER_SUNSET -> darkColorScheme(
+            primary          = Color(0xFFFB923C), // Orange 400
+            secondary        = Color(0xFFFFD93D), // Gold/Yellow
+            tertiary         = Color(0xFFF43F5E), // Rose 500
+            background       = Color(0xFF180828), // Deep Violet/Black
+            surface          = Color(0xFF2D1B4E), // Deep Purple
+            onPrimary        = Color.Black,
+            onBackground     = Color.White,
+            onSurface        = Color(0xFFE9D5FF),
+            surfaceVariant   = Color(0xFF4C1D95),
+            error            = Color(0xFFFB7185)
+        )
     }
 
     MaterialTheme(
