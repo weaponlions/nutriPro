@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.health.nutripro.presentation.viewmodel.GoalViewModel
 import com.health.nutripro.ui.theme.*
 
@@ -21,11 +22,12 @@ fun GoalSettingsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val colorScheme = MaterialTheme.colorScheme
+    var showDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Daily Goals", color = colorScheme.onBackground) },
+                title = { Text("Daily Goals", color = colorScheme.onBackground, fontWeight = FontWeight.Black) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
@@ -54,14 +56,13 @@ fun GoalSettingsScreen(
             NutriTextField(value = state.fat,     label = "Fat Goal (g)",        onValueChange = viewModel::onFatChange,     isNumeric = true)
             NutriTextField(value = state.fiber,   label = "Fiber Goal (g)",      onValueChange = viewModel::onFiberChange,   isNumeric = true)
 
-            if (state.success) {
-                Text("Goals updated successfully!", color = colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-            }
-
             Spacer(Modifier.weight(1f))
 
             Button(
-                onClick = viewModel::saveGoals,
+                onClick = {
+                    viewModel.saveGoals()
+                    showDialog = true
+                },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary, contentColor = Color.Black)
@@ -69,5 +70,28 @@ fun GoalSettingsScreen(
                 Text("Save Goals", fontWeight = FontWeight.Bold)
             }
         }
+    }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { /* Prevent dismissal on outside touch */ },
+            confirmButton = {
+                TextButton(onClick = { 
+                    showDialog = false
+                    onBack() // Navigate back to Dashboard (Home)
+                }) {
+                    Text("OK", color = colorScheme.primary, fontWeight = FontWeight.Bold)
+                }
+            },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            ),
+            title = { Text("Goals Updated", fontWeight = FontWeight.Black) },
+            text = { Text("Your daily nutritional targets have been saved successfully.") },
+            containerColor = colorScheme.surface,
+            titleContentColor = colorScheme.onSurface,
+            textContentColor = colorScheme.onSurface.copy(alpha = 0.8f)
+        )
     }
 }
