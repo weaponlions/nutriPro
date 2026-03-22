@@ -19,6 +19,9 @@ interface MealDao {
     @Delete
     suspend fun deleteMealItem(mealItem: MealItemEntity)
 
+    @Query("SELECT MIN(date) FROM meal_items")
+    suspend fun getFirstMealDate(): String?
+
     @Query("DELETE FROM meal_items WHERE date = :date")
     suspend fun clearMealItemsForDate(date: String)
 }

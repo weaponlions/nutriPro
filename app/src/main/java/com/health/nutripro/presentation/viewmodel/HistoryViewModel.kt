@@ -8,12 +8,25 @@ import com.health.nutripro.data.local.NutriProDatabase
 import com.health.nutripro.data.repository.GoalRepositoryImpl
 import com.health.nutripro.data.repository.MealRepositoryImpl
 import com.health.nutripro.domain.model.DailyHistory
+import com.health.nutripro.domain.model.Goal
+import com.health.nutripro.domain.model.Nutrition
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+enum class HistoryRange(val title: String) {
+    D7("7D"),
+    D30("30D"),
+    M6("6M"),
+    Y1("1Y"),
+    ALL("ALL")
+}
 
 data class HistoryState(
-    val last7Days: List<DailyHistory> = emptyList(),
+    val range: HistoryRange         = HistoryRange.D7,
+    val displayData: List<DailyHistory> = emptyList(),
     val selectedDay: DailyHistory?   = null,
     val isLoading: Boolean           = true
 )
@@ -28,27 +41,70 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<HistoryState> = _state
 
     init {
-        loadHistory()
+        loadHistory(HistoryRange.D7)
     }
 
-    private fun loadHistory() {
-        val today = LocalDate.now()
-        val startDate = today.minusDays(6).toString()
-        val endDate   = today.toString()
+    fun setRange(range: HistoryRange) {
+        if (_state.value.range == range) return
+        _state.update { it.copy(range = range, isLoading = true) }
+        loadHistory(range)
+    }
 
+    private fun loadHistory(range: HistoryRange) {
         viewModelScope.launch {
-            getHistory(startDate, endDate).collect { history ->
-                // Ensure we have 7 days even if empty
-                val fullHistory = (0..6).map { i ->
-                    val date = today.minusDays(i.toLong()).toString()
-                    history.find { it.date == date } ?: DailyHistory(date, com.health.nutripro.domain.model.Nutrition.ZERO, com.health.nutripro.domain.model.Goal.DEFAULT)
-                }.reversed()
+            val today = LocalDate.now()
+            val startDateStr = when (range) {
+                HistoryRange.D7  -> today.minusDays(6).toString()
+                HistoryRange.D30 -> today.minusDays(29).toString()
+                HistoryRange.M6  -> today.minusMonths(6).toString()
+                HistoryRange.Y1  -> today.minusYears(1).toString()
+                HistoryRange.ALL -> mealRepo.getFirstLoggedDate() ?: today.toString()
+            }
+            val endDateStr = today.toString()
+
+            getHistory(startDateStr, endDateStr).collect { history ->
+                val processedData = processHistoryData(range, history, today, startDateStr)
                 
                 _state.update { it.copy(
-                    last7Days = fullHistory,
-                    selectedDay = it.selectedDay ?: fullHistory.lastOrNull(),
+                    displayData = processedData,
+                    selectedDay = if (range == HistoryRange.D7 || range == HistoryRange.D30) {
+                        processedData.lastOrNull()
+                    } else null,
                     isLoading = false
                 ) }
+            }
+        }
+    }
+
+    private fun processHistoryData(
+        range: HistoryRange,
+        rawHistory: List<DailyHistory>,
+        today: LocalDate,
+        startDateStr: String
+    ): List<DailyHistory> {
+        return when (range) {
+            HistoryRange.D7, HistoryRange.D30 -> {
+                val daysCount = if (range == HistoryRange.D7) 7 else 30
+                (0 until daysCount).map { i ->
+                    val date = today.minusDays(i.toLong()).toString()
+                    rawHistory.find { it.date == date } ?: DailyHistory(date, Nutrition.ZERO, Goal.DEFAULT)
+                }.reversed()
+            }
+            HistoryRange.M6, HistoryRange.Y1, HistoryRange.ALL -> {
+                // Aggregate into Monthly summaries for visual clarity in long ranges
+                rawHistory.groupBy { it.date.take(7) } // Group by YYYY-MM
+                    .map { (month, monthlyDays) ->
+                        val avgCalories = monthlyDays.map { it.totals.calories }.average()
+                        val avgProtein = monthlyDays.map { it.totals.protein }.average()
+                        val avgFat = monthlyDays.map { it.totals.fat }.average()
+                        val avgFibre = monthlyDays.map { it.totals.fibre }.average()
+                        
+                        DailyHistory(
+                            date = month, // Using Month as ID
+                            totals = Nutrition(avgCalories, avgProtein, avgFat, avgFibre),
+                            goal = monthlyDays.last().goal
+                        )
+                    }.sortedBy { it.date }
             }
         }
     }

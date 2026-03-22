@@ -41,4 +41,8 @@ class MealRepositoryImpl(
     override suspend fun clearDailyMeals(date: String) {
         mealDao.clearMealItemsForDate(date)
     }
+
+    override suspend fun getFirstLoggedDate(): String? {
+        return mealDao.getFirstMealDate()
+    }
 }

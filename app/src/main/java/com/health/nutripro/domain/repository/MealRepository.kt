@@ -9,4 +9,5 @@ interface MealRepository {
     suspend fun addMealItem(mealItem: MealItem)
     suspend fun deleteMealItem(mealItem: MealItem)
     suspend fun clearDailyMeals(date: String)
+    suspend fun getFirstLoggedDate(): String?
 }
