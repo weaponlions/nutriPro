@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,16 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.health.nutripro.ui.theme.BackgroundDark
-import com.health.nutripro.ui.theme.Primary
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
+    val colorScheme = MaterialTheme.colorScheme
     var alpha by remember { mutableFloatStateOf(0f) }
     val animatedAlpha by animateFloatAsState(
         targetValue   = alpha,
@@ -48,7 +46,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     Box(
         modifier          = Modifier
             .fillMaxSize()
-            .background(BackgroundDark),
+            .background(colorScheme.background),
         contentAlignment  = Alignment.Center
     ) {
         Column(
@@ -59,7 +57,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             Box(
                 modifier         = Modifier
                     .size(96.dp)
-                    .background(Primary, shape = androidx.compose.foundation.shape.CircleShape),
+                    .background(colorScheme.primary, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -75,11 +73,12 @@ fun SplashScreen(onFinished: () -> Unit) {
             Text(
                 text      = "NutriPro",
                 style     = MaterialTheme.typography.displayLarge,
-                color     = Primary
+                color     = colorScheme.primary
             )
             Text(
                 text  = "Your Offline Nutrition Tracker",
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                color = colorScheme.onBackground.copy(alpha = 0.6f)
             )
         }
     }

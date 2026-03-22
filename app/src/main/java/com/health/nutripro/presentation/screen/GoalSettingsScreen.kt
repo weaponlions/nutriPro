@@ -20,20 +20,21 @@ fun GoalSettingsScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val colorScheme = MaterialTheme.colorScheme
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Daily Goals", color = OnBackground) },
+                title = { Text("Daily Goals", color = colorScheme.onBackground) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.background)
             )
         },
-        containerColor = BackgroundDark
+        containerColor = colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -45,7 +46,7 @@ fun GoalSettingsScreen(
             Text(
                 "Customize your nutritional targets to see them on the dashboard.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurface.copy(alpha = 0.7f)
+                color = colorScheme.onSurface.copy(alpha = 0.7f)
             )
             
             NutriTextField(value = state.calorie, label = "Calorie Goal (kcal)", onValueChange = viewModel::onCalorieChange, isNumeric = true)
@@ -54,7 +55,7 @@ fun GoalSettingsScreen(
             NutriTextField(value = state.fiber,   label = "Fiber Goal (g)",      onValueChange = viewModel::onFiberChange,   isNumeric = true)
 
             if (state.success) {
-                Text("Goals updated successfully!", color = Primary, style = MaterialTheme.typography.bodySmall)
+                Text("Goals updated successfully!", color = colorScheme.primary, style = MaterialTheme.typography.bodySmall)
             }
 
             Spacer(Modifier.weight(1f))
@@ -63,7 +64,7 @@ fun GoalSettingsScreen(
                 onClick = viewModel::saveGoals,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = MaterialTheme.shapes.medium,
-                colors = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = Color.Black)
+                colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary, contentColor = Color.Black)
             ) {
                 Text("Save Goals", fontWeight = FontWeight.Bold)
             }

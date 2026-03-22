@@ -24,20 +24,21 @@ fun HistoryScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val colorScheme = MaterialTheme.colorScheme
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Progress History", color = OnBackground) },
+                title = { Text("Progress History", color = colorScheme.onBackground) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.background)
             )
         },
-        containerColor = BackgroundDark
+        containerColor = colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -49,14 +50,14 @@ fun HistoryScreen(
             // Analytics Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.5f)),
+                colors = CardDefaults.cardColors(containerColor = colorScheme.surface.copy(alpha = 0.5f)),
                 shape = MaterialTheme.shapes.extraLarge
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         "Last 7 Days (Calories)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = OnBackground,
+                        color = colorScheme.onBackground,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(16.dp))
@@ -79,39 +80,35 @@ fun HistoryScreen(
                         Text(
                             "Stats for ${day.date}",
                             style = MaterialTheme.typography.titleLarge,
-                            color = OnBackground,
+                            color = colorScheme.onBackground,
                             fontWeight = FontWeight.Bold
                         )
                         Surface(
-                            color = Primary.copy(alpha = 0.1f),
+                            color = colorScheme.primary.copy(alpha = 0.1f),
                             shape = MaterialTheme.shapes.small
                         ) {
                             Text(
                                 "Goal: ${day.goal.calorie.toInt()} kcal",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Primary
+                                color = colorScheme.primary
                             )
                         }
                     }
-
-                    // Food List (Simulated since we don't fetch foods for history day-by-day in v1 VM yet)
-                    // In real impl, we'd have a use case to get foods for a specific day.
-                    // For now, let's show the totals at least.
                     
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        StatChip("P", "${day.totals.protein.toInt()}g", Color(0xFF38BDF8))
-                        StatChip("F", "${day.totals.fat.toInt()}g", Gold)
-                        StatChip("Fb", "${day.totals.fibre.toInt()}g", Color(0xFF4ADE80))
+                        StatChip("P", "${day.totals.protein.toInt()}g", colorScheme.tertiary)
+                        StatChip("F", "${day.totals.fat.toInt()}g", colorScheme.secondary)
+                        StatChip("Fb", "${day.totals.fibre.toInt()}g", colorScheme.primary)
                     }
                     
                     Text(
                         "You consumed ${day.totals.calories.toInt()} calories on this day.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurface.copy(alpha = 0.7f)
+                        color = colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -129,7 +126,7 @@ fun StatChip(label: String, value: String, color: Color) {
         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(4.dp))
-            Text(value, style = MaterialTheme.typography.bodySmall, color = OnBackground)
+            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground)
         }
     }
 }

@@ -28,7 +28,8 @@ fun DashboardScreen(
     onMealPlan     : () -> Unit,
     onOptimize     : () -> Unit,
     onGoalSettings : () -> Unit,
-    onHistory      : () -> Unit
+    onHistory      : () -> Unit,
+    onThemeSelect  : () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
     val scrollState = rememberScrollState()
@@ -39,16 +40,16 @@ fun DashboardScreen(
                 title = { 
                     Text(
                         "NutriPro", 
-                        color = Primary, 
+                        color = MaterialTheme.colorScheme.primary, 
                         fontWeight = FontWeight.Black,
                         style = MaterialTheme.typography.headlineMedium
                     ) 
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 windowInsets = TopAppBarDefaults.windowInsets // Handles status bar
             )
         },
-        containerColor = BackgroundDark
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -76,17 +77,17 @@ fun DashboardScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape    = MaterialTheme.shapes.extraLarge,
-                colors   = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.5f)),
-                border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(SurfaceVariant.copy(alpha = 0.1f), Color.Transparent)))
+                colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)),
+                border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f), Color.Transparent)))
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text("Daily Progress", style = MaterialTheme.typography.titleMedium, color = OnBackground)
-                    MacroProgressBar(label = "Protein", current = state.todayTotals.protein, target = state.goal.protein, color = Color(0xFF38BDF8))
-                    MacroProgressBar(label = "Fat",     current = state.todayTotals.fat,     target = state.goal.fat,     color = Gold)
-                    MacroProgressBar(label = "Fibre",   current = state.todayTotals.fibre,   target = state.goal.fiber,   color = Color(0xFF4ADE80))
+                    MacroProgressBar(label = "Protein", current = state.todayTotals.protein, target = state.goal.protein, color = MaterialTheme.colorScheme.tertiary)
+                    MacroProgressBar(label = "Fat",     current = state.todayTotals.fat,     target = state.goal.fat,     color = MaterialTheme.colorScheme.secondary)
+                    MacroProgressBar(label = "Fibre",   current = state.todayTotals.fibre,   target = state.goal.fiber,   color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -98,7 +99,7 @@ fun DashboardScreen(
                         title = "Database",
                         description = "Manage food",
                         icon = "🥦",
-                        color = Primary,
+                        color = MaterialTheme.colorScheme.primary,
                         onClick = onFoodDb,
                         modifier = Modifier.weight(1f)
                     )
@@ -106,7 +107,7 @@ fun DashboardScreen(
                         title = "Planner",
                         description = "Track meals",
                         icon = "🍽️",
-                        color = Gold,
+                        color = MaterialTheme.colorScheme.secondary,
                         onClick = onMealPlan,
                         modifier = Modifier.weight(1f)
                     )
@@ -129,13 +130,24 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                NavCard(
-                    title = "Optimize",
-                    description = "Best value foods",
-                    icon = "💸",
-                    color = Color(0xFF4ADE80), // Green
-                    onClick = onOptimize
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NavCard(
+                        title = "Optimize",
+                        description = "Best value foods",
+                        icon = "💸",
+                        color = Color(0xFF4ADE80), // Green
+                        onClick = onOptimize,
+                        modifier = Modifier.weight(1f)
+                    )
+                    NavCard(
+                        title = "Appearance",
+                        description = "Change theme",
+                        icon = "🎨",
+                        color = MaterialTheme.colorScheme.primary,
+                        onClick = onThemeSelect,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
             }
         }

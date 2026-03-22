@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,31 +42,32 @@ fun FoodDatabaseScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
 
+    val colorScheme = MaterialTheme.colorScheme
     val units = listOf("g", "ml", "piece")
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title  = { Text("Food Library", color = OnBackground, fontWeight = FontWeight.Black) },
+                title  = { Text("Food Library", color = colorScheme.onBackground, fontWeight = FontWeight.Black) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.background)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick           = { viewModel.resetForm(); showSheet = true },
-                containerColor    = Primary,
+                containerColor    = colorScheme.primary,
                 contentColor      = Color.Black,
                 shape             = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Add food")
             }
         },
-        containerColor = BackgroundDark
+        containerColor = colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier
@@ -78,17 +80,17 @@ fun FoodDatabaseScreen(
                 value = query,
                 onValueChange = viewModel::onSearchChange,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                placeholder = { Text("Search foods...", color = OnSurface.copy(alpha = 0.5f)) },
-                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null, tint = Primary) }, // Use a search icon if available, using Edit as placeholder if Search not imported
+                placeholder = { Text("Search foods...", color = colorScheme.onSurface.copy(alpha = 0.5f)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = colorScheme.primary) },
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = SurfaceDark,
-                    unfocusedContainerColor = SurfaceDark,
-                    focusedBorderColor = Primary,
-                    unfocusedBorderColor = SurfaceVariant.copy(alpha = 0.3f),
-                    focusedTextColor = OnBackground,
-                    unfocusedTextColor = OnBackground
+                    focusedContainerColor = colorScheme.surface,
+                    unfocusedContainerColor = colorScheme.surface,
+                    focusedBorderColor = colorScheme.primary,
+                    unfocusedBorderColor = colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    focusedTextColor = colorScheme.onBackground,
+                    unfocusedTextColor = colorScheme.onBackground
                 )
             )
 
@@ -108,16 +110,15 @@ fun FoodDatabaseScreen(
                 }
                 if (foods.isEmpty()) {
                     item {
-                        Box(
+                        Column(
                             modifier         = Modifier.fillParentMaxSize(),
-                            contentAlignment = Alignment.Center
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("🥦", fontSize = 48.sp)
-                                Spacer(Modifier.height(16.dp))
-                                Text("No foods found", color = OnSurface, style = MaterialTheme.typography.titleMedium)
-                                Text("Try a different search or add one!", color = OnSurface.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
-                            }
+                            Text("🥦", fontSize = 48.sp)
+                            Spacer(Modifier.height(16.dp))
+                            Text("No foods found", color = colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                            Text("Try a different search or add one!", color = colorScheme.onSurface.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -129,8 +130,8 @@ fun FoodDatabaseScreen(
         ModalBottomSheet(
             onDismissRequest = { showSheet = false; viewModel.resetForm() },
             sheetState = sheetState,
-            containerColor = SurfaceDark,
-            dragHandle = { BottomSheetDefaults.DragHandle(color = SurfaceVariant) }
+            containerColor = colorScheme.surface,
+            dragHandle = { BottomSheetDefaults.DragHandle(color = colorScheme.surfaceVariant) }
         ) {
             Column(
                 modifier = Modifier
@@ -142,14 +143,13 @@ fun FoodDatabaseScreen(
                 Text(
                     text = if (form.isEditing) "Edit Food Item" else "New Food Item",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = OnBackground,
+                    color = colorScheme.onBackground,
                     fontWeight = FontWeight.Bold
                 )
 
                 NutriTextField(value = form.name, label = "Food Name", onValueChange = viewModel::onNameChange)
                 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Unit dropdown
                     var expanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(
                         expanded         = expanded,
@@ -160,7 +160,7 @@ fun FoodDatabaseScreen(
                             value         = form.unit,
                             onValueChange = {},
                             readOnly      = true,
-                            label         = { Text("Unit", color = OnSurface) },
+                            label         = { Text("Unit", color = colorScheme.onSurface) },
                             trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                             modifier      = Modifier.fillMaxWidth().menuAnchor(),
                             shape         = RoundedCornerShape(12.dp),
@@ -169,11 +169,11 @@ fun FoodDatabaseScreen(
                         ExposedDropdownMenu(
                             expanded         = expanded,
                             onDismissRequest = { expanded = false },
-                            modifier         = Modifier.background(SurfaceDark)
+                            modifier         = Modifier.background(colorScheme.surface)
                         ) {
                             units.forEach { unit ->
                                 DropdownMenuItem(
-                                    text    = { Text(unit, color = OnBackground) },
+                                    text    = { Text(unit, color = colorScheme.onBackground) },
                                     onClick = { viewModel.onUnitChange(unit); expanded = false }
                                 )
                             }
@@ -193,7 +193,7 @@ fun FoodDatabaseScreen(
                     NutriTextField(value = form.price,    label = "Price (₹)", onValueChange = viewModel::onPriceChange,    isNumeric = true, modifier = Modifier.weight(1f))
                 }
 
-                Text("Nutritional Breakdown (per base qty)", style = MaterialTheme.typography.labelMedium, color = Primary)
+                Text("Nutritional Breakdown (per base qty)", style = MaterialTheme.typography.labelMedium, color = colorScheme.primary)
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NutriTextField(value = form.protein,  label = "Prot (g)", onValueChange = viewModel::onProteinChange,  isNumeric = true, modifier = Modifier.weight(1f))
@@ -202,7 +202,7 @@ fun FoodDatabaseScreen(
                 }
 
                 if (form.error != null) {
-                    Text(form.error!!, color = ErrorColor, style = MaterialTheme.typography.bodySmall)
+                    Text(form.error!!, color = colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
 
                 Button(
@@ -212,7 +212,7 @@ fun FoodDatabaseScreen(
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary, contentColor = Color.Black)
                 ) {
                     Text("Save Food Item", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
@@ -223,11 +223,13 @@ fun FoodDatabaseScreen(
 
 @Composable
 private fun FoodCard(food: Food, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val colorScheme = MaterialTheme.colorScheme
+    
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape    = RoundedCornerShape(20.dp),
-        colors   = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.5f)),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(SurfaceVariant.copy(alpha = 0.2f), Color.Transparent)))
+        colors   = CardDefaults.cardColors(containerColor = colorScheme.surface.copy(alpha = 0.5f)),
+        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(colorScheme.surfaceVariant.copy(alpha = 0.2f), Color.Transparent)))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -235,21 +237,21 @@ private fun FoodCard(food: Food, onEdit: () -> Unit, onDelete: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Primary.copy(alpha = 0.1f)),
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(colorScheme.primary.copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("🍎", fontSize = 20.sp)
+                    Text(if (food.unit == "piece") "🥚" else "🥗", fontSize = 20.sp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(food.name, style = MaterialTheme.typography.titleMedium, color = OnBackground, fontWeight = FontWeight.Bold)
-                    Text("${food.quantity}${food.unit} Base", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.6f))
+                    Text(food.name, style = MaterialTheme.typography.titleMedium, color = colorScheme.onBackground, fontWeight = FontWeight.Bold)
+                    Text("${food.quantity}${food.unit} Base", style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurface.copy(alpha = 0.6f))
                 }
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = colorScheme.onSurface.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = ErrorColor.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = colorScheme.error.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
                 }
             }
             
@@ -259,11 +261,11 @@ private fun FoodCard(food: Food, onEdit: () -> Unit, onDelete: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                MacroTag("Cal", "${food.calories.toInt()}", Primary)
-                MacroTag("P", "${food.protein}g", Color(0xFF38BDF8))
-                MacroTag("F", "${food.fat}g", Gold)
-                MacroTag("Fb", "${food.fibre}g", Color(0xFF4ADE80))
-                Text("₹${food.price}", style = MaterialTheme.typography.titleMedium, color = OnBackground, fontWeight = FontWeight.ExtraBold)
+                MacroTag("Cal", "${food.calories.toInt()}", colorScheme.primary)
+                MacroTag("P", "${food.protein}g", colorScheme.tertiary)
+                MacroTag("F", "${food.fat}g", colorScheme.secondary)
+                MacroTag("Fb", "${food.fibre}g", colorScheme.primary)
+                Text("₹${food.price}", style = MaterialTheme.typography.titleMedium, color = colorScheme.onBackground, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -272,7 +274,7 @@ private fun FoodCard(food: Food, onEdit: () -> Unit, onDelete: () -> Unit) {
 @Composable
 fun MacroTag(label: String, value: String, color: Color) {
     Column {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.5f))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
         Text(value, style = MaterialTheme.typography.bodyMedium, color = color, fontWeight = FontWeight.Bold)
     }
 }
@@ -288,7 +290,7 @@ fun NutriTextField(
     OutlinedTextField(
         value         = value,
         onValueChange = onValueChange,
-        label         = { Text(label, color = OnSurface.copy(alpha = 0.7f)) },
+        label         = { Text(label, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)) },
         modifier      = modifier.fillMaxWidth(),
         singleLine    = true,
         shape         = RoundedCornerShape(12.dp),
@@ -296,6 +298,3 @@ fun NutriTextField(
         colors        = nutriTextFieldColors()
     )
 }
-
-
-

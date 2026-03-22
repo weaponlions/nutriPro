@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.health.nutripro.ui.theme.*
 
 @Composable
 fun CircularMacroProgress(
@@ -38,16 +37,20 @@ fun CircularMacroProgress(
         animationSpec = tween(durationMillis = 1500)
     )
 
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val onBackground = MaterialTheme.colorScheme.onBackground
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
     Box(contentAlignment = Alignment.Center, modifier = modifier.size(size)) {
         Canvas(modifier = Modifier.size(size)) {
-            // Background Circle
             drawCircle(
-                color = SurfaceVariant.copy(alpha = 0.3f),
+                color = surfaceVariant.copy(alpha = 0.3f),
                 style = Stroke(width = strokeWidth.toPx())
             )
-            // Progress Arc
             drawArc(
-                brush = Brush.sweepGradient(listOf(Primary, Color(0xFF4ADE80), Primary)),
+                brush = Brush.sweepGradient(listOf(primary, secondary, primary)),
                 startAngle = -90f,
                 sweepAngle = sweepAngle,
                 useCenter = false,
@@ -59,13 +62,13 @@ fun CircularMacroProgress(
                 text = current.toInt().toString(),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = OnBackground,
+                color = onBackground,
                 fontSize = 36.sp
             )
             Text(
                 text = "kcal consumed",
                 style = MaterialTheme.typography.labelMedium,
-                color = OnSurface.copy(alpha = 0.7f)
+                color = onSurface.copy(alpha = 0.7f)
             )
         }
     }
@@ -90,11 +93,11 @@ fun MacroProgressBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = OnBackground)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 "%.1f / %.1f g".format(current, target),
                 style = MaterialTheme.typography.labelSmall,
-                color = OnSurface
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         Box(
@@ -102,7 +105,7 @@ fun MacroProgressBar(
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(CircleShape)
-                .background(SurfaceVariant.copy(alpha = 0.2f))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f))
         ) {
             Box(
                 modifier = Modifier
@@ -130,8 +133,8 @@ fun NavCard(
             .height(110.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(SurfaceVariant, Color.Transparent)))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, Color.Transparent)))
     ) {
         Column(
             modifier = Modifier
@@ -141,7 +144,7 @@ fun NavCard(
         ) {
             Text(icon, fontSize = 24.sp)
             Text(title, style = MaterialTheme.typography.titleMedium, color = color, fontWeight = FontWeight.Bold)
-            Text(description, style = MaterialTheme.typography.labelSmall, color = OnSurface, maxLines = 1)
+            Text(description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
         }
     }
 }
@@ -154,6 +157,10 @@ fun NutriBarChart(
     modifier: Modifier = Modifier
 ) {
     val maxCalories = (history.maxOfOrNull { it.totals.calories } ?: 2500.0).coerceAtLeast(2500.0)
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val surfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val onSurface = MaterialTheme.colorScheme.onSurface
     
     Row(
         modifier = modifier.fillMaxWidth().height(180.dp),
@@ -175,15 +182,13 @@ fun NutriBarChart(
                     .clickable { onDateSelect(day) }
             ) {
                 Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.weight(1f)) {
-                    // Goal Line Shadow (Vertical Guide)
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(1.dp)
-                            .background(OnSurface.copy(alpha = 0.05f))
+                            .background(onSurface.copy(alpha = 0.05f))
                     )
                     
-                    // The Bar
                     Box(
                         modifier = Modifier
                             .fillMaxHeight(barHeight)
@@ -191,16 +196,16 @@ fun NutriBarChart(
                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                             .background(
                                 brush = if (isSelected) 
-                                    Brush.verticalGradient(listOf(Primary, Color(0xFF4ADE80)))
+                                    Brush.verticalGradient(listOf(primary, secondary))
                                 else 
-                                    Brush.verticalGradient(listOf(SurfaceVariant, SurfaceVariant.copy(alpha = 0.5f)))
+                                    Brush.verticalGradient(listOf(surfaceVariant, surfaceVariant.copy(alpha = 0.5f)))
                             )
                     )
                 }
                 Text(
-                    text = day.date.takeLast(2), // Just the day number
+                    text = day.date.takeLast(2),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected) Primary else OnSurface.copy(alpha = 0.5f)
+                    color = if (isSelected) primary else onSurface.copy(alpha = 0.5f)
                 )
             }
         }

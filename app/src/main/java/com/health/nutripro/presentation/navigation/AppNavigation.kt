@@ -12,11 +12,13 @@ import com.health.nutripro.presentation.screen.OptimizationScreen
 import com.health.nutripro.presentation.screen.SplashScreen
 import com.health.nutripro.presentation.screen.GoalSettingsScreen
 import com.health.nutripro.presentation.screen.HistoryScreen
+import com.health.nutripro.presentation.screen.ThemeSelectorScreen
 import com.health.nutripro.presentation.viewmodel.DashboardViewModel
 import com.health.nutripro.presentation.viewmodel.FoodViewModel
 import com.health.nutripro.presentation.viewmodel.MealViewModel
 import com.health.nutripro.presentation.viewmodel.GoalViewModel
 import com.health.nutripro.presentation.viewmodel.HistoryViewModel
+import com.health.nutripro.presentation.viewmodel.ThemeViewModel
 
 @Composable
 fun AppNavigation(navController: NavHostController) {
@@ -40,7 +42,8 @@ fun AppNavigation(navController: NavHostController) {
                 onMealPlan     = { navController.navigate(Routes.MEAL_PLANNER) },
                 onOptimize     = { navController.navigate(Routes.OPTIMIZATION) },
                 onGoalSettings = { navController.navigate(Routes.GOAL_SETTINGS) },
-                onHistory      = { navController.navigate(Routes.HISTORY) }
+                onHistory      = { navController.navigate(Routes.HISTORY) },
+                onThemeSelect  = { navController.navigate(Routes.THEME_SELECTOR) }
             )
         }
 
@@ -67,6 +70,11 @@ fun AppNavigation(navController: NavHostController) {
         composable(Routes.HISTORY) {
             val vm: HistoryViewModel = viewModel()
             HistoryScreen(viewModel = vm, onBack = { navController.popBackStack() })
+        }
+
+        composable(Routes.THEME_SELECTOR) {
+            val vm: ThemeViewModel = viewModel()
+            ThemeSelectorScreen(viewModel = vm, onBack = { navController.popBackStack() })
         }
     }
 }
