@@ -8,4 +8,5 @@ interface MealRepository {
     fun getMealItemsBetweenDates(startDate: String, endDate: String): Flow<List<MealItem>>
     suspend fun addMealItem(mealItem: MealItem)
     suspend fun deleteMealItem(mealItem: MealItem)
+    suspend fun clearDailyMeals(date: String)
 }

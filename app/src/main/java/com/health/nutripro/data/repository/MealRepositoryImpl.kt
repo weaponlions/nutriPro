@@ -37,4 +37,8 @@ class MealRepositoryImpl(
     override suspend fun deleteMealItem(mealItem: MealItem) {
         mealDao.deleteMealItem(mealItem.toEntity())
     }
+
+    override suspend fun clearDailyMeals(date: String) {
+        mealDao.clearMealItemsForDate(date)
+    }
 }

@@ -12,6 +12,7 @@ import com.health.nutripro.data.repository.FoodRepositoryImpl
 import com.health.nutripro.application.usecase.GetGoalUseCase
 import com.health.nutripro.data.repository.GoalRepositoryImpl
 import com.health.nutripro.data.repository.MealRepositoryImpl
+import com.health.nutripro.application.usecase.ClearDailyMealsUseCase
 import com.health.nutripro.domain.logic.calculateNutrition
 import com.health.nutripro.domain.model.Food
 import com.health.nutripro.domain.model.Goal
@@ -48,6 +49,7 @@ class MealViewModel(application: Application) : AndroidViewModel(application) {
     private val getDailyMealsUseCase = GetDailyMealItemsUseCase(mealRepo)
     private val addMealItemUseCase = AddMealItemUseCase(mealRepo)
     private val deleteMealItemUseCase = DeleteMealItemUseCase(mealRepo)
+    private val clearDailyMealsUseCase = ClearDailyMealsUseCase(mealRepo)
 
     val foods: StateFlow<List<Food>> = getAllFoodsUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -105,6 +107,10 @@ class MealViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteMealItem(mealItem: MealItem) {
         viewModelScope.launch { deleteMealItemUseCase(mealItem) }
+    }
+
+    fun clearAllMeals() {
+        viewModelScope.launch { clearDailyMealsUseCase(today) }
     }
 }
 

@@ -1,6 +1,7 @@
 package com.health.nutripro.presentation.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.health.nutripro.domain.logic.calculateNutrition
 import com.health.nutripro.domain.model.MealItem
 import com.health.nutripro.presentation.components.MacroProgressBar
 import com.health.nutripro.presentation.viewmodel.MealViewModel
@@ -75,8 +77,15 @@ fun MealPlannerScreen(
             }
 
             // --- Food Entry Section ---
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(Primary.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Primary))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("Log Food", style = MaterialTheme.typography.titleMedium, color = OnBackground, fontWeight = FontWeight.Black)
+            }
+            
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Log Food", style = MaterialTheme.typography.titleSmall, color = OnSurface)
                 
                 // Food selection dropdown
                 var expanded by remember { mutableStateOf(false) }
@@ -97,12 +106,25 @@ fun MealPlannerScreen(
                     ExposedDropdownMenu(
                         expanded         = expanded,
                         onDismissRequest = { expanded = false },
-                        modifier         = Modifier.background(SurfaceDark)
+                        modifier         = Modifier.background(SurfaceDark).border(1.dp, SurfaceVariant.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
                     ) {
                         foods.forEach { food ->
                             DropdownMenuItem(
-                                text    = { Text("${food.name} (${food.unit})", color = OnBackground) },
-                                onClick = { viewModel.selectFood(food); expanded = false }
+                                text    = {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Column {
+                                            Text(food.name, color = OnBackground, fontWeight = FontWeight.Bold)
+                                            Text("${food.calories.toInt()} kcal / ${food.unit}", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.5f))
+                                        }
+                                        if (food.protein > 0.2) { // High protein badge
+                                            Box(modifier = Modifier.background(Color(0xFF38BDF8).copy(alpha = 0.1f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                                                Text("HIGH P", fontSize = 8.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.Black)
+                                            }
+                                        }
+                                    }
+                                },
+                                onClick = { viewModel.selectFood(food); expanded = false },
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                             )
                         }
                     }
@@ -112,8 +134,8 @@ fun MealPlannerScreen(
                     OutlinedTextField(
                         value         = state.quantityInput,
                         onValueChange = viewModel::onQuantityChange,
-                        label         = { Text("Quantity", color = OnSurface.copy(alpha = 0.6f)) },
-                        modifier      = Modifier.weight(1f),
+                        label         = { Text("Qty", color = OnSurface.copy(alpha = 0.6f)) },
+                        modifier      = Modifier.weight(0.4f),
                         singleLine    = true,
                         shape         = RoundedCornerShape(16.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -122,12 +144,12 @@ fun MealPlannerScreen(
                     
                     Button(
                         onClick  = viewModel::addMeal,
-                        modifier = Modifier.height(56.dp).weight(1f),
+                        modifier = Modifier.height(56.dp).weight(0.6f),
                         shape    = RoundedCornerShape(16.dp),
                         colors   = ButtonDefaults.buttonColors(containerColor = Primary, contentColor = Color.Black),
                         enabled  = state.selectedFood != null && state.quantityInput.isNotEmpty()
                     ) {
-                        Text("Save Meal", fontWeight = FontWeight.Bold)
+                        Text("Log Meal", fontWeight = FontWeight.Black)
                     }
                 }
             }
@@ -163,9 +185,16 @@ fun MealPlannerScreen(
             }
 
             // --- Today's Log ---
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                Text("Today's Log", style = MaterialTheme.typography.titleLarge, color = OnBackground, fontWeight = FontWeight.Black)
-                Text("${state.meals.size} items", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.6f))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("Today's Log", style = MaterialTheme.typography.titleLarge, color = OnBackground, fontWeight = FontWeight.Black)
+                    Text("${state.meals.size} items tracked", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.6f))
+                }
+                if (state.meals.isNotEmpty()) {
+                    TextButton(onClick = viewModel::clearAllMeals) {
+                        Text("Clear All", color = ErrorColor.copy(alpha = 0.8f), fontWeight = FontWeight.Bold)
+                    }
+                }
             }
 
             LazyColumn(
@@ -192,31 +221,60 @@ fun MealPlannerScreen(
 
 @Composable
 private fun MealItemCard(item: MealItem, onDelete: () -> Unit) {
-    val totalCals = (item.food.calories * item.quantity).toInt()
+    val nutrition = calculateNutrition(item.food, item.quantity)
+    val totalCals = nutrition.calories.toInt()
+    
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape    = RoundedCornerShape(20.dp),
-        colors   = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.5f))
+        shape    = RoundedCornerShape(24.dp),
+        colors   = CardDefaults.cardColors(containerColor = SurfaceDark.copy(alpha = 0.4f)),
+        border   = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(SurfaceVariant.copy(alpha = 0.1f), Color.Transparent)))
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(SurfaceVariant.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(SurfaceVariant.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(if (item.food.unit == "piece") "🥚" else "🥗", fontSize = 22.sp)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(item.food.name, style = MaterialTheme.typography.titleMedium, color = OnBackground, fontWeight = FontWeight.Black, maxLines = 1)
+                    Text("${if (item.quantity % 1.0 == 0.0) item.quantity.toInt() else item.quantity} ${item.food.unit}", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.6f))
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("$totalCals", style = MaterialTheme.typography.titleLarge, color = Primary, fontWeight = FontWeight.Black)
+                    Text("kcal", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.4f))
+                }
+                Spacer(Modifier.width(12.dp))
+                IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = ErrorColor.copy(alpha = 0.4f), modifier = Modifier.size(18.dp))
+                }
+            }
+            
+            Spacer(Modifier.height(16.dp))
+            
+            Row(
+                modifier = Modifier.fillMaxWidth().background(SurfaceVariant.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).padding(8.dp),
+                horizontalArrangement = Arrangement.SpaceAround
             ) {
-                Text("🥗", fontSize = 20.sp)
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(item.food.name, style = MaterialTheme.typography.bodyLarge, color = OnBackground, fontWeight = FontWeight.Bold)
-                Text("${item.quantity} ${item.food.unit} • $totalCals kcal", style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.7f))
-            }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = ErrorColor.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
+                MiniMacroInfo("Prot", "${nutrition.protein.toInt()}g", Color(0xFF38BDF8))
+                MiniMacroInfo("Fat",  "${nutrition.fat.toInt()}g", Gold)
+                MiniMacroInfo("Fib",  "${nutrition.fibre.toInt()}g", Color(0xFF4ADE80))
             }
         }
+    }
+}
+
+@Composable
+fun MiniMacroInfo(label: String, value: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = OnSurface.copy(alpha = 0.5f), fontSize = 10.sp)
+        Spacer(Modifier.width(4.dp))
+        Text(value, style = MaterialTheme.typography.labelSmall, color = OnBackground, fontWeight = FontWeight.Bold)
     }
 }
 
