@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -91,7 +92,7 @@ fun MealPlannerScreen(
                     Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(primary))
                 }
                 Spacer(Modifier.width(12.dp))
-                Text("Log Food", style = MaterialTheme.typography.titleMedium, color = onBackground, fontWeight = FontWeight.Black)
+                Text("Food Item", style = MaterialTheme.typography.titleMedium, color = onBackground, fontWeight = FontWeight.Black)
             }
             
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -100,41 +101,81 @@ fun MealPlannerScreen(
                 var expanded by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(
                     expanded         = expanded,
-                    onExpandedChange = { expanded = !expanded }
+                    onExpandedChange = { expanded = !expanded },
+                    modifier         = Modifier.fillMaxWidth()
                 ) {
                     OutlinedTextField(
-                        value         = state.selectedFood?.name ?: "Search & select food...",
+                        value         = if (state.selectedFood != null) "${state.selectedFood!!.name}" else "",
                         onValueChange = {},
                         readOnly      = true,
                         placeholder   = { Text("Pick from your library", color = onSurface.copy(alpha = 0.4f)) },
+                        leadingIcon   = { 
+                            Box(modifier = Modifier.size(32.dp).background(primary.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Default.Search, 
+                                    contentDescription = null, 
+                                    modifier = Modifier.size(18.dp), 
+                                    tint = primary
+                                )
+                            }
+                        },
                         trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier      = Modifier.fillMaxWidth().menuAnchor(),
-                        shape         = RoundedCornerShape(16.dp),
+                        shape         = RoundedCornerShape(20.dp),
                         colors        = nutriTextFieldColors()
                     )
+                    
                     ExposedDropdownMenu(
                         expanded         = expanded,
                         onDismissRequest = { expanded = false },
-                        modifier         = Modifier.background(surface).border(1.dp, surfaceVariant.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+                        modifier         = Modifier
+                            .background(surface)
+                            .border(1.dp, surfaceVariant.copy(alpha = 0.1f), RoundedCornerShape(20.dp))
                     ) {
                         foods.forEach { food ->
                             DropdownMenuItem(
                                 text    = {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                        Column {
-                                            Text(food.name, color = onBackground, fontWeight = FontWeight.Bold)
-                                            Text("${food.calories.toInt()} kcal / ${food.unit}", style = MaterialTheme.typography.labelSmall, color = onSurface.copy(alpha = 0.5f))
+                                    Row(
+                                        modifier          = Modifier.fillMaxWidth(), 
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp), 
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier.size(32.dp).background(surfaceVariant.copy(alpha = 0.3f), CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(if (food.unit == "piece") "🥚" else "🥗", fontSize = 14.sp)
                                         }
-                                        if (food.protein > 0.2) { // High protein badge
-                                            Box(modifier = Modifier.background(tertiary.copy(alpha = 0.1f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp)) {
-                                                Text("HIGH P", fontSize = 8.sp, color = tertiary, fontWeight = FontWeight.Black)
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(food.name, color = onBackground, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Text("${food.calories.toInt()} kcal", style = MaterialTheme.typography.labelSmall, color = primary)
+                                                Box(modifier = Modifier.size(2.dp).background(onSurface.copy(alpha = 0.3f), CircleShape))
+                                                Text("${food.unit}", style = MaterialTheme.typography.labelSmall, color = onSurface.copy(alpha = 0.5f))
+                                            }
+                                        }
+                                        if (food.protein > 0.15 * food.calories || food.protein > 5) { // Macro-smart badge
+                                            Surface(
+                                                color = tertiary.copy(alpha = 0.15f),
+                                                shape = CircleShape
+                                            ) {
+                                                Text(
+                                                    "HIGH P", 
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                    fontSize = 8.sp, 
+                                                    color = tertiary, 
+                                                    fontWeight = FontWeight.Black
+                                                )
                                             }
                                         }
                                     }
                                 },
                                 onClick = { viewModel.selectFood(food); expanded = false },
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
                             )
+                            if (foods.indexOf(food) < foods.size - 1) {
+                                Divider(modifier = Modifier.padding(horizontal = 16.dp), color = surfaceVariant.copy(alpha = 0.1f))
+                            }
                         }
                     }
                 }
@@ -158,7 +199,7 @@ fun MealPlannerScreen(
                         colors   = ButtonDefaults.buttonColors(containerColor = primary, contentColor = Color.Black),
                         enabled  = state.selectedFood != null && state.quantityInput.isNotEmpty()
                     ) {
-                        Text("Log Meal", fontWeight = FontWeight.Black)
+                        Text("Save", fontWeight = FontWeight.Black)
                     }
                 }
             }
