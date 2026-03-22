@@ -94,6 +94,12 @@ fun ThemePreviewCard(
         ThemeMode.AMOLED_RED     -> Triple(Color(0xFF000000), Color(0xFFEF4444), Color(0xFFFFFFFF))
         ThemeMode.FOREST_WHISPER -> Triple(Color(0xFF064E3B), Color(0xFF34D399), Color(0xFFBEF264))
         ThemeMode.CYBER_SUNSET    -> Triple(Color(0xFF180828), Color(0xFFFB923C), Color(0xFFFFD93D))
+        ThemeMode.SILVER_FROST    -> Triple(Color(0xFF0F172A), Color(0xFFF1F5F9), Color(0xFF94A3B8))
+        ThemeMode.GOLDEN_DUST     -> Triple(Color(0xFF1C1917), Color(0xFFFDE047), Color(0xFFD6D3D1))
+        ThemeMode.DEEP_BERRY      -> Triple(Color(0xFF450A0A), Color(0xFFF472B6), Color(0xFFFB7185))
+        ThemeMode.POLAR_NIGHT     -> Triple(Color(0xFF020617), Color(0xFFE2E8F0), Color(0xFF38BDF8))
+        ThemeMode.TOXIC_GLOW      -> Triple(Color(0xFF000000), Color(0xFFA855F7), Color(0xFF84CC16))
+        ThemeMode.COFFEE_MOCHA     -> Triple(Color(0xFF1A0F0A), Color(0xFFD4A373), Color(0xFFFAEDCD))
     }
 
     val colorScheme = MaterialTheme.colorScheme

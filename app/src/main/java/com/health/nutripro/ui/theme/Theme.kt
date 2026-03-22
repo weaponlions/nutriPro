@@ -82,6 +82,78 @@ fun NutriProTheme(
             surfaceVariant   = Color(0xFF4C1D95),
             error            = Color(0xFFFB7185)
         )
+        ThemeMode.SILVER_FROST -> darkColorScheme(
+            primary          = Color(0xFFF1F5F9), // Slate 100 (Silver)
+            secondary        = Color(0xFF94A3B8), // Slate 400
+            tertiary         = Color(0xFF60A5FA), // Blue 400
+            background       = Color(0xFF0F172A), // Slate 900
+            surface          = Color(0xFF1E293B), // Slate 800
+            onPrimary        = Color.Black,
+            onBackground     = Color.White,
+            onSurface        = Color(0xFFCBD5E1),
+            surfaceVariant   = Color(0xFF334155),
+            error            = Color(0xFFEF4444)
+        )
+        ThemeMode.GOLDEN_DUST -> darkColorScheme(
+            primary          = Color(0xFFFDE047), // Yellow 300 (Gold)
+            secondary        = Color(0xFFD6D3D1), // Stone 300 (Sand)
+            tertiary         = Color(0xFFEAB308), // Yellow 600 (Amber)
+            background       = Color(0xFF1C1917), // Stone 900
+            surface          = Color(0xFF292524), // Stone 800
+            onPrimary        = Color.Black,
+            onBackground     = Color(0xFFFAFAF9),
+            onSurface        = Color(0xFFD6D3D1),
+            surfaceVariant   = Color(0xFF44403C),
+            error            = Color(0xFFEF4444)
+        )
+        ThemeMode.DEEP_BERRY -> darkColorScheme(
+            primary          = Color(0xFFF472B6), // Pink 400
+            secondary        = Color(0xFFFB7185), // Rose 400
+            tertiary         = Color(0xFFFDA4AF), // Rose 300
+            background       = Color(0xFF450A0A), // Red 950 (Wine)
+            surface          = Color(0xFF7F1D1D), // Red 900
+            onPrimary        = Color.Black,
+            onBackground     = Color(0xFFFEF2F2),
+            onSurface        = Color(0xFFFECACA),
+            surfaceVariant   = Color(0xFF991B1B),
+            error            = Color(0xFFFCA5A5)
+        )
+        ThemeMode.POLAR_NIGHT -> darkColorScheme(
+            primary          = Color(0xFFE2E8F0), // Slate 200 (Ice)
+            secondary        = Color(0xFF38BDF8), // Sky 400
+            tertiary         = Color(0xFF7DD3FC), // Sky 300
+            background       = Color(0xFF020617), // Navy 950
+            surface          = Color(0xFF0F172A), // Navy 900
+            onPrimary        = Color.Black,
+            onBackground     = Color.White,
+            onSurface        = Color(0xFF94A3B8),
+            surfaceVariant   = Color(0xFF1E293B),
+            error            = Color(0xFFFCA5A5)
+        )
+        ThemeMode.TOXIC_GLOW -> darkColorScheme(
+            primary          = Color(0xFFA855F7), // Purple 500 (Violet)
+            secondary        = Color(0xFF84CC16), // Lime 500
+            tertiary         = Color(0xFFD8B4FE), // Purple 300
+            background       = Color(0xFF000000), // True Black
+            surface          = Color(0xFF111111),
+            onPrimary        = Color.White,
+            onBackground     = Color.White,
+            onSurface        = Color.LightGray,
+            surfaceVariant   = Color(0xFF222222),
+            error            = Color(0xFFEF4444)
+        )
+        ThemeMode.COFFEE_MOCHA -> darkColorScheme(
+            primary          = Color(0xFFD4A373), // Coffee / Bronze
+            secondary        = Color(0xFFFAEDCD), // Cream
+            tertiary         = Color(0xFFCCD5AE), // Sage / Matcha
+            background       = Color(0xFF1A0F0A), // Coffee Black
+            surface          = Color(0xFF2C1810), // Mocha
+            onPrimary        = Color.Black,
+            onBackground     = Color(0xFFFEF8F2),
+            onSurface        = Color(0xFFE6D2C1),
+            surfaceVariant   = Color(0xFF3D2B1F),
+            error            = Color(0xFFEF4444)
+        )
     }
 
     MaterialTheme(
