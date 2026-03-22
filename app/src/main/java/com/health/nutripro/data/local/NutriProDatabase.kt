@@ -10,10 +10,11 @@ import com.health.nutripro.data.local.dao.GoalDao
 import com.health.nutripro.data.local.entity.FoodEntity
 import com.health.nutripro.data.local.entity.MealItemEntity
 import com.health.nutripro.data.local.entity.GoalEntity
+import kotlinx.coroutines.launch
 
 @Database(
     entities  = [FoodEntity::class, MealItemEntity::class, GoalEntity::class],
-    version   = 3,
+    version   = 4,
     exportSchema = false
 )
 abstract class NutriProDatabase : RoomDatabase() {
@@ -33,10 +34,41 @@ abstract class NutriProDatabase : RoomDatabase() {
                     NutriProDatabase::class.java,
                     "nutripro_db"
                 )
+                    .addCallback(PrepopulateCallback(context))
                     .fallbackToDestructiveMigration()
                     .build()
                     .also { INSTANCE = it }
             }
         }
     }
+
+    private class PrepopulateCallback(private val context: Context) : RoomDatabase.Callback() {
+        override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            super.onCreate(db)
+            // Seeding on IO thread
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                val dao = getInstance(context).foodDao()
+                presetFoods.forEach { dao.insertFood(it) }
+            }
+        }
+    }
 }
+
+private val presetFoods = listOf(
+    FoodEntity(name = "Chickpea (Kabuli)", unit = "g",     calories = 3.64,  quantity = 1.0, protein = 0.19,   fat = 0.06,   fibre = 0.17,   price = 0.12),
+    FoodEntity(name = "Black Chickpea",    unit = "g",     calories = 3.64,  quantity = 1.0, protein = 0.2,    fat = 0.06,   fibre = 0.17,   price = 0.12),
+    FoodEntity(name = "Paneer",            unit = "g",     calories = 3.12,  quantity = 1.0, protein = 0.2,    fat = 0.24,   fibre = 0.0,    price = 0.45),
+    FoodEntity(name = "Egg",               unit = "piece", calories = 70.0,  quantity = 1.0, protein = 5.0,    fat = 5.0,    fibre = 0.0,    price = 6.0),
+    FoodEntity(name = "Milk",              unit = "ml",    calories = 0.35,  quantity = 1.0, protein = 0.035,  fat = 0.03,   fibre = 0.0,    price = 0.075),
+    FoodEntity(name = "Oats",              unit = "g",     calories = 4.07,  quantity = 1.0, protein = 0.118,  fat = 0.095,  fibre = 0.1,    price = 0.165),
+    FoodEntity(name = "Peanut Butter",     unit = "g",     calories = 6.346, quantity = 1.0, protein = 0.268,  fat = 0.481,  fibre = 0.06,   price = 0.36),
+    FoodEntity(name = "Lentils / Mix Dal", unit = "g",     calories = 3.53,  quantity = 1.0, protein = 0.25,   fat = 0.01,   fibre = 0.11,   price = 0.15),
+    FoodEntity(name = "Potato",            unit = "g",     calories = 0.77,  quantity = 1.0, protein = 0.02,   fat = 0.001,  fibre = 0.022,  price = 0.025),
+    FoodEntity(name = "Bread",             unit = "g",     calories = 2.314, quantity = 1.0, protein = 0.1341, fat = 0.0132, fibre = 0.0631, price = 0.171),
+    FoodEntity(name = "Banana",            unit = "g",     calories = 0.89,  quantity = 1.0, protein = 0.011,  fat = 0.003,  fibre = 0.026,  price = 0.056),
+    FoodEntity(name = "Soya Chunks",       unit = "g",     calories = 3.155, quantity = 1.0, protein = 0.529,  fat = 0.009,  fibre = 0.153,  price = 0.017),
+    FoodEntity(name = "Besan",             unit = "g",     calories = 3.708, quantity = 1.0, protein = 0.21,   fat = 0.06,   fibre = 0.1,    price = 0.016),
+    FoodEntity(name = "Semolina Macaroni", unit = "g",     calories = 3.615, quantity = 1.0, protein = 0.086,  fat = 0.004,  fibre = 0.03,   price = 0.013),
+    FoodEntity(name = "Dahi",              unit = "g",     calories = 0.62,  quantity = 1.0, protein = 0.037,  fat = 0.03,   fibre = 0.0,    price = 0.125),
+    FoodEntity(name = "Whey",              unit = "piece", calories = 146.3, quantity = 1.0, protein = 24.0,   fat = 1.9,    fibre = 1.72,   price = 88.0)
+)
