@@ -34,7 +34,7 @@ fun HistoryScreen(
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundDark)
             )
         },
         containerColor = BackgroundDark
