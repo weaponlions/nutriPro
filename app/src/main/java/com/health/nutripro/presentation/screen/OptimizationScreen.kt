@@ -26,68 +26,74 @@ fun OptimizationScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val ranked = state.optimizedFoods
+    val colorScheme = MaterialTheme.colorScheme
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title  = { Text("Cost Optimization", color = OnBackground) },
+                title  = { Text("Cost Optimization", color = colorScheme.onBackground, fontWeight = FontWeight.Black) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceDark)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.surface)
             )
         },
-        containerColor = BackgroundDark
+        containerColor = colorScheme.background
     ) { padding ->
         Column(
             modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Protein / ₹ Ranking", style = MaterialTheme.typography.titleLarge, color = Primary)
-            Text("Best protein per rupee at the top.", style = MaterialTheme.typography.bodyMedium)
+            Text("Protein / ₹ Ranking", style = MaterialTheme.typography.titleLarge, color = colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("Best protein per rupee at the top.", style = MaterialTheme.typography.bodyMedium, color = colorScheme.onSurface.copy(alpha = 0.7f))
             Spacer(Modifier.height(4.dp))
 
             if (ranked.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Add foods in the Food Database to see rankings.", color = OnSurface)
+                    Text("Add foods in the Food Database to see rankings.", color = colorScheme.onSurface)
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     itemsIndexed(ranked) { index, (food, ratio) ->
                         val medalColor = when (index) {
-                            0    -> Gold
-                            1    -> Color(0xFFCBD5E1) // silver
-                            2    -> Color(0xFFCD7F32) // bronze
-                            else -> OnSurface
+                            0    -> colorScheme.secondary // Gold equivalent for #1
+                            1    -> Color(0xFFCBD5E1) // Silver
+                            2    -> Color(0xFFCD7F32) // Bronze
+                            else -> colorScheme.onSurface.copy(alpha = 0.5f)
                         }
+                        
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape    = RoundedCornerShape(12.dp),
-                            colors   = CardDefaults.cardColors(containerColor = SurfaceDark)
+                            shape    = RoundedCornerShape(20.dp),
+                            colors   = CardDefaults.cardColors(containerColor = colorScheme.surface.copy(alpha = 0.5f)),
+                            border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.Brush.linearGradient(listOf(colorScheme.surfaceVariant.copy(alpha = 0.2f), Color.Transparent)))
                         ) {
                             Row(
                                 modifier          = Modifier.padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Text(
                                     text       = "#${index + 1}",
-                                    fontSize   = 20.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize   = 24.sp,
+                                    fontWeight = FontWeight.Black,
                                     color      = medalColor
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(food.name,  color = OnBackground, fontWeight = FontWeight.Medium)
-                                    Text("${food.unit} | P: ${food.protein}g | ₹${food.price}", style = MaterialTheme.typography.labelMedium)
+                                    Text(food.name,  color = colorScheme.onBackground, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Text("${food.quantity}${food.unit} | P: ${food.protein}g | ₹${food.price}", style = MaterialTheme.typography.labelMedium, color = colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
-                                Text(
-                                    text       = "%.2f P/₹".format(ratio),
-                                    color      = Primary,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize   = 14.sp
-                                )
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text       = "%.2f".format(ratio),
+                                        color      = colorScheme.primary,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize   = 18.sp
+                                    )
+                                    Text("P / ₹", style = MaterialTheme.typography.labelSmall, color = colorScheme.primary.copy(alpha = 0.7f))
+                                }
                             }
                         }
                     }
