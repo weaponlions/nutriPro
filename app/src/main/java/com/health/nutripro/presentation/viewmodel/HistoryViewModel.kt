@@ -24,11 +24,21 @@ enum class HistoryRange(val title: String) {
     ALL("ALL")
 }
 
+data class AggregateStats(
+    val totalCalories: Double = 0.0,
+    val avgCalories: Double = 0.0,
+    val completionRate: Float = 0f, // percentage of days meeting goal
+    val peakCalories: Double = 0.0,
+    val activeDays: Int = 0
+)
+
 data class HistoryState(
     val range: HistoryRange         = HistoryRange.D7,
     val displayData: List<DailyHistory> = emptyList(),
     val selectedDay: DailyHistory?   = null,
-    val isLoading: Boolean           = true
+    val aggregateStats: AggregateStats = AggregateStats(),
+    val isLoading: Boolean           = true,
+    val dateFilter: LocalDate?      = null // For specific date filtering
 )
 
 class HistoryViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,9 +74,11 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
 
             getHistory(startDateStr, endDateStr).collect { history ->
                 val processedData = processHistoryData(range, history, today, startDateStr)
+                val stats = calculateStats(processedData)
                 
                 _state.update { it.copy(
                     displayData = processedData,
+                    aggregateStats = stats,
                     selectedDay = if (range == HistoryRange.D7 || range == HistoryRange.D30) {
                         processedData.lastOrNull()
                     } else null,
@@ -74,6 +86,31 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
                 ) }
             }
         }
+    }
+
+    private fun calculateStats(data: List<DailyHistory>): AggregateStats {
+        if (data.isEmpty()) return AggregateStats()
+        
+        val total = data.sumOf { it.totals.calories }
+        val avg = total / data.size
+        val peak = data.maxOfOrNull { it.totals.calories } ?: 0.0
+        val active = data.count { it.totals.calories > 0 }
+        
+        // Completion rate: days within +/- 10% of goal
+        val metGoal = data.count { 
+            val calories = it.totals.calories
+            val goal = it.goal.calorie
+            calories >= goal * 0.9 && calories <= goal * 1.1
+        }
+        val rate = if (data.isNotEmpty()) metGoal.toFloat() / data.size else 0f
+        
+        return AggregateStats(
+            totalCalories = total,
+            avgCalories = avg,
+            completionRate = rate,
+            peakCalories = peak,
+            activeDays = active
+        )
     }
 
     private fun processHistoryData(

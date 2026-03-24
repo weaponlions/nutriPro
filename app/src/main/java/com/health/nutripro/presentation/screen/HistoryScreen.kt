@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.health.nutripro.presentation.components.NutriBarChart
+import com.health.nutripro.presentation.components.NutriLineChart
+import com.health.nutripro.presentation.components.NutriPieChart
 import com.health.nutripro.presentation.viewmodel.HistoryRange
 import com.health.nutripro.presentation.viewmodel.HistoryViewModel
 import com.health.nutripro.ui.theme.*
@@ -50,96 +51,177 @@ fun HistoryScreen(
                         Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = colorScheme.onBackground)
                     }
                 },
+                actions = {
+                    IconButton(onClick = { /* TODO: Implement DatePicker jump */ }) {
+                        Icon(Icons.Default.Info, contentDescription = "Jump to Date", tint = colorScheme.primary)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.background)
             )
         },
         containerColor = colorScheme.background
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp)
         ) {
-            // Range Selector (Premium High-Contrast)
-            HistoryRangeSelector(
-                selectedRange = state.range,
-                onRangeSelect  = viewModel::setRange
-            )
-
-            // Dynamic Analytics Card with Premium Border & Glow
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = colorScheme.surface.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(28.dp),
-                border = androidx.compose.foundation.BorderStroke(
-                    width = 1.dp,
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colorScheme.surfaceVariant.copy(alpha = 0.3f), Color.Transparent))
+            item {
+                // Range Selector (Premium High-Contrast)
+                HistoryRangeSelector(
+                    selectedRange = state.range,
+                    onRangeSelect  = viewModel::setRange
                 )
-            ) {
-                Column(modifier = Modifier.padding(24.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text       = if (state.range == HistoryRange.D7 || state.range == HistoryRange.D30) "Daily Calorie Flow" else "Monthly Consistency",
-                            style      = MaterialTheme.typography.titleMedium,
-                            color      = colorScheme.onBackground,
-                            fontWeight = FontWeight.Black
-                        )
-                        Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(16.dp), tint = colorScheme.onSurface.copy(alpha = 0.3f))
+            }
+
+            item {
+                // Progress Report Card
+                ProgressReportSection(state.aggregateStats, colorScheme)
+            }
+
+            item {
+                // Charts Section (Multi-Chart View)
+                AnalyticsChartCard(state, viewModel, colorScheme)
+            }
+
+            item {
+                // Context-Aware Metadata with Advanced Transitions
+                AnimatedContent(
+                    targetState = state.selectedDay to state.isLoading,
+                    transitionSpec = { fadeIn() with fadeOut() }
+                ) { (day, loading) ->
+                    if (!loading) {
+                        DailySnapshotDetail(day, state.range, colorScheme)
                     }
-                    
-                    Spacer(Modifier.height(20.dp))
-                    
-                    Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
-                        if (state.isLoading) {
-                            CircularProgressIndicator(color = colorScheme.primary, modifier = Modifier.align(Alignment.Center).size(32.dp))
-                        } else {
-                            // Goal Line Reference
-                            val goalLabel = if (state.displayData.isNotEmpty()) state.displayData.last().goal.calorie.toInt().toString() else "0"
-                            Column {
-                                Box(modifier = Modifier.weight(1f)) {
-                                    // Target Line Overlay
-                                    Divider(
-                                        modifier = Modifier.padding(top = 40.dp).fillMaxWidth(),
-                                        color = colorScheme.onSurface.copy(alpha = 0.05f),
-                                        thickness = 1.dp
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ProgressReportSection(stats: com.health.nutripro.presentation.viewmodel.AggregateStats, colorScheme: ColorScheme) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant.copy(alpha = 0.1f)),
+        shape = RoundedCornerShape(24.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.3f))
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text("Progress Report", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+            Spacer(Modifier.height(16.dp))
+            
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                ReportStat("Avg Daily", "${stats.avgCalories.toInt()} kcal", colorScheme.primary)
+                ReportStat("Success Rate", "${(stats.completionRate * 100).toInt()}%", colorScheme.tertiary)
+                ReportStat("Active Days", "${stats.activeDays}", colorScheme.secondary)
+            }
+        }
+    }
+}
+
+@Composable
+fun ReportStat(label: String, value: String, color: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+    }
+}
+
+@Composable
+fun AnalyticsChartCard(
+    state: com.health.nutripro.presentation.viewmodel.HistoryState,
+    viewModel: com.health.nutripro.presentation.viewmodel.HistoryViewModel,
+    colorScheme: ColorScheme
+) {
+    var selectedChart by remember { mutableStateOf(0) } // 0: Bar, 1: Line
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surface.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(28.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colorScheme.surfaceVariant.copy(alpha = 0.3f), Color.Transparent))
+        )
+    ) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text       = if (selectedChart == 0) "Calorie Distribution" else "Trend Analysis",
+                        style      = MaterialTheme.typography.titleMedium,
+                        color      = colorScheme.onBackground,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        text = if (state.range == HistoryRange.D7 || state.range == HistoryRange.D30) "Daily Flow" else "Monthly Consistency",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                }
+                
+                // Chart Toggle
+                Row(modifier = Modifier.background(colorScheme.surfaceVariant.copy(alpha = 0.3f), CircleShape).padding(4.dp)) {
+                    ChartToggleIcon(isSelected = selectedChart == 0, onClick = { selectedChart = 0 }, icon = "📊")
+                    ChartToggleIcon(isSelected = selectedChart == 1, onClick = { selectedChart = 1 }, icon = "📈")
+                }
+            }
+            
+            Spacer(Modifier.height(24.dp))
+            
+            Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(color = colorScheme.primary, modifier = Modifier.align(Alignment.Center).size(32.dp))
+                } else {
+                    Crossfade(targetState = selectedChart) { chart ->
+                        when(chart) {
+                            0 -> {
+                                val chartScrollState = rememberScrollState()
+                                val isScrollable = state.range == HistoryRange.D30
+                                Row(
+                                    modifier = if (isScrollable) 
+                                        Modifier.horizontalScroll(chartScrollState).fillMaxSize()
+                                    else 
+                                        Modifier.fillMaxSize()
+                                ) {
+                                    NutriBarChart(
+                                        history = state.displayData,
+                                        selectedDate = state.selectedDay?.date ?: "",
+                                        onDateSelect = viewModel::selectDay,
+                                        modifier = if (isScrollable) Modifier.width(900.dp) else Modifier.fillMaxWidth()
                                     )
-                                    
-                                    val chartScrollState = rememberScrollState()
-                                    Row(modifier = Modifier.horizontalScroll(chartScrollState).fillMaxSize()) {
-                                        NutriBarChart(
-                                            history = state.displayData,
-                                            selectedDate = state.selectedDay?.date ?: "",
-                                            onDateSelect = viewModel::selectDay,
-                                            modifier = when(state.range) {
-                                                HistoryRange.D30 -> Modifier.width(900.dp)
-                                                HistoryRange.M6, HistoryRange.Y1, HistoryRange.ALL -> Modifier.fillMaxWidth()
-                                                else -> Modifier.fillMaxWidth()
-                                            }
-                                        )
-                                    }
                                 }
+                            }
+                            1 -> {
+                                NutriLineChart(history = state.displayData, modifier = Modifier.fillMaxSize())
                             }
                         }
                     }
                 }
             }
-
-            // Context-Aware Metadata with Advanced Transitions
-            AnimatedContent(
-                targetState = state.selectedDay to state.isLoading,
-                transitionSpec = { fadeIn() with fadeOut() }
-            ) { (day, loading) ->
-                if (!loading) {
-                    DailySnapshotDetail(day, state.range, colorScheme)
-                }
-            }
         }
+    }
+}
+
+@Composable
+fun ChartToggleIcon(isSelected: Boolean, onClick: () -> Unit, icon: String) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(icon, fontSize = 14.sp)
     }
 }
 
@@ -251,11 +333,16 @@ fun DailySnapshotDetail(day: com.health.nutripro.domain.model.DailyHistory?, ran
         
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            StatChip("Protein", "${day.totals.protein.toInt()}g", colorScheme.tertiary, Modifier.weight(1f))
-            StatChip("Fat", "${day.totals.fat.toInt()}g", colorScheme.secondary, Modifier.weight(1f))
-            StatChip("Fiber", "${day.totals.fibre.toInt()}g", colorScheme.primary, Modifier.weight(1f))
+            NutriPieChart(nutrition = day.totals, modifier = Modifier.weight(1f))
+            
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MacroStatRow("Protein", "${day.totals.protein.toInt()}g", colorScheme.tertiary)
+                MacroStatRow("Fat", "${day.totals.fat.toInt()}g", colorScheme.secondary)
+                MacroStatRow("Fiber", "${day.totals.fibre.toInt()}g", colorScheme.primary)
+            }
         }
         
         Card(
@@ -279,16 +366,10 @@ fun DailySnapshotDetail(day: com.health.nutripro.domain.model.DailyHistory?, ran
 }
 
 @Composable
-fun StatChip(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.15f))
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = color.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, fontSize = 10.sp)
-            Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Black)
-        }
+fun MacroStatRow(label: String, value: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
