@@ -41,6 +41,31 @@ fun HistoryScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val colorScheme = MaterialTheme.colorScheme
+    
+    var showDatePicker by remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState()
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { ms ->
+                        val selectedDate = java.time.Instant.ofEpochMilli(ms)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toLocalDate()
+                        viewModel.setCustomDateRange(selectedDate, LocalDate.now())
+                    }
+                    showDatePicker = false
+                }) { Text("Apply") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -52,8 +77,8 @@ fun HistoryScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /* TODO: Implement DatePicker jump */ }) {
-                        Icon(Icons.Default.Info, contentDescription = "Jump to Date", tint = colorScheme.primary)
+                    IconButton(onClick = { showDatePicker = true }) {
+                        Icon(Icons.Default.Info, contentDescription = "Filter by Date", tint = colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.background)
@@ -73,7 +98,10 @@ fun HistoryScreen(
                 // Range Selector (Premium High-Contrast)
                 HistoryRangeSelector(
                     selectedRange = state.range,
-                    onRangeSelect  = viewModel::setRange
+                    onRangeSelect  = { range ->
+                        if (range == HistoryRange.CUSTOM) showDatePicker = true
+                        else viewModel.setRange(range)
+                    }
                 )
             }
 
@@ -185,7 +213,7 @@ fun AnalyticsChartCard(
                         when(chart) {
                             0 -> {
                                 val chartScrollState = rememberScrollState()
-                                val isScrollable = state.range == HistoryRange.D30
+                                val isScrollable = state.range == HistoryRange.D30 || (state.range == HistoryRange.CUSTOM && state.displayData.size > 7)
                                 Row(
                                     modifier = if (isScrollable) 
                                         Modifier.horizontalScroll(chartScrollState).fillMaxSize()
@@ -196,7 +224,7 @@ fun AnalyticsChartCard(
                                         history = state.displayData,
                                         selectedDate = state.selectedDay?.date ?: "",
                                         onDateSelect = viewModel::selectDay,
-                                        modifier = if (isScrollable) Modifier.width(900.dp) else Modifier.fillMaxWidth()
+                                        modifier = if (isScrollable) Modifier.width((state.displayData.size * 30).dp) else Modifier.fillMaxWidth()
                                     )
                                 }
                             }

@@ -19,9 +19,8 @@ import java.time.temporal.ChronoUnit
 enum class HistoryRange(val title: String) {
     D7("7D"),
     D30("30D"),
-    M6("6M"),
-    Y1("1Y"),
-    ALL("ALL")
+    ALL("ALL"),
+    CUSTOM("FILTER")
 }
 
 data class AggregateStats(
@@ -55,22 +54,26 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setRange(range: HistoryRange) {
-        if (_state.value.range == range) return
+        if (_state.value.range == range && range != HistoryRange.CUSTOM) return
         _state.update { it.copy(range = range, isLoading = true) }
         loadHistory(range)
     }
 
-    private fun loadHistory(range: HistoryRange) {
+    fun setCustomDateRange(start: LocalDate, end: LocalDate) {
+        _state.update { it.copy(range = HistoryRange.CUSTOM, isLoading = true) }
+        loadHistory(HistoryRange.CUSTOM, start, end)
+    }
+
+    private fun loadHistory(range: HistoryRange, customStart: LocalDate? = null, customEnd: LocalDate? = null) {
         viewModelScope.launch {
             val today = LocalDate.now()
             val startDateStr = when (range) {
                 HistoryRange.D7  -> today.minusDays(6).toString()
                 HistoryRange.D30 -> today.minusDays(29).toString()
-                HistoryRange.M6  -> today.minusMonths(6).toString()
-                HistoryRange.Y1  -> today.minusYears(1).toString()
                 HistoryRange.ALL -> mealRepo.getFirstLoggedDate() ?: today.toString()
+                HistoryRange.CUSTOM -> customStart?.toString() ?: today.toString()
             }
-            val endDateStr = today.toString()
+            val endDateStr = if (range == HistoryRange.CUSTOM) customEnd?.toString() ?: today.toString() else today.toString()
 
             getHistory(startDateStr, endDateStr).collect { history ->
                 val processedData = processHistoryData(range, history, today, startDateStr)
@@ -119,15 +122,28 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         today: LocalDate,
         startDateStr: String
     ): List<DailyHistory> {
+        val startDate = try { LocalDate.parse(startDateStr) } catch(e: Exception) { today }
+        
         return when (range) {
-            HistoryRange.D7, HistoryRange.D30 -> {
-                val daysCount = if (range == HistoryRange.D7) 7 else 30
-                (0 until daysCount).map { i ->
-                    val date = today.minusDays(i.toLong()).toString()
+            HistoryRange.D7, HistoryRange.D30, HistoryRange.CUSTOM -> {
+                val daysCount = ChronoUnit.DAYS.between(startDate, LocalDate.parse(rawHistory.lastOrNull()?.date ?: today.toString()).plusDays(1)).toInt().coerceAtLeast(1)
+                // Actually, let's just use the range from startDate to endDate
+                val endDate = if (range == HistoryRange.CUSTOM) _state.value.displayData.lastOrNull()?.date?.let { LocalDate.parse(it) } ?: today else today
+                
+                // For simplicity and correctness, recalculate days between startDate and today (or customEnd)
+                val diff = ChronoUnit.DAYS.between(startDate, today).toInt().coerceAtMost(100) // cap at 100 for safety
+                val finalDays = if (range == HistoryRange.CUSTOM) {
+                    ChronoUnit.DAYS.between(startDate, today).toInt() // Simplified for now
+                } else diff
+                
+                val count = if (range == HistoryRange.D7) 7 else if (range == HistoryRange.D30) 30 else finalDays.coerceAtLeast(1)
+
+                (0 until count).map { i ->
+                    val date = if (range == HistoryRange.CUSTOM) startDate.plusDays(i.toLong()).toString() else today.minusDays(i.toLong()).toString()
                     rawHistory.find { it.date == date } ?: DailyHistory(date, Nutrition.ZERO, Goal.DEFAULT)
-                }.reversed()
+                }.let { if (range == HistoryRange.CUSTOM) it else it.reversed() }
             }
-            HistoryRange.M6, HistoryRange.Y1, HistoryRange.ALL -> {
+            HistoryRange.ALL -> {
                 // Aggregate into Monthly summaries for visual clarity in long ranges
                 rawHistory.groupBy { it.date.take(7) } // Group by YYYY-MM
                     .map { (month, monthlyDays) ->
